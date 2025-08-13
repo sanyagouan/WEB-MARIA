@@ -3,24 +3,27 @@
 
 class MITWebsite {
     constructor() {
-        this.isLoading = true;
         this.currentSection = 0;
-        this.projects = [];
+        this.isScrolling = false;
+        this.mouseX = 0;
+        this.mouseY = 0;
         this.init();
     }
 
     init() {
         this.setupLoader();
         this.setupEventListeners();
-        this.loadProjects();
         this.setupAnimations();
-        this.setupSmoothScrolling();
-        this.setupFormHandling();
+        this.setupParallaxEffects();
+        this.setupMouseEffects();
+        this.setupScrollAnimations();
+        this.loadProjects();
         this.setupMobileMenu();
-        this.setupIntersectionObserver();
+        this.setupFormHandling();
+        this.setupKeyboardNavigation();
+        this.setupLazyLoading();
     }
 
-    // Loader setup with progress simulation
     setupLoader() {
         const loader = document.getElementById('loader');
         const progressBar = document.getElementById('loaderProgress');
@@ -40,57 +43,48 @@ class MITWebsite {
                     loader.classList.add('hidden');
                     setTimeout(() => {
                         loader.style.display = 'none';
-                        this.isLoading = false;
                         this.animateHeroContent();
-                    }, 500);
-                }, 300);
-            }
-            progressBar.style.width = `${progress}%`;
-        }, 100);
-
-        // Fallback: hide loader after 3 seconds
-        setTimeout(() => {
-            if (this.isLoading) {
-                loader.classList.add('hidden');
-                setTimeout(() => {
-                    loader.style.display = 'none';
-                    this.isLoading = false;
-                    this.animateHeroContent();
+                    }, 800);
                 }, 500);
             }
-        }, 3000);
+            progressBar.style.width = progress + '%';
+        }, 100);
     }
 
-    // Animate hero content elements
     animateHeroContent() {
-        const elements = [
-            '.hero-subtitle',
-            '.hero-title',
-            '.hero-description',
-            '.btn'
-        ];
+        // Animate hero elements with staggered timing
+        const heroElements = document.querySelectorAll('.hero-subtitle, .hero-title, .hero-description, .hero-btn');
+        heroElements.forEach((element, index) => {
+            setTimeout(() => {
+                element.style.animation = 'none';
+                element.offsetHeight; // Trigger reflow
+                element.style.animation = `slideInUp 1s ease-out ${index * 0.2}s forwards`;
+            }, index * 100);
+        });
 
-        elements.forEach((selector, index) => {
-            const element = document.querySelector(selector);
-            if (element) {
+        // Animate floating cards with 3D effects
+        const floatingCards = document.querySelectorAll('.floating-card');
+        floatingCards.forEach((card, index) => {
+            setTimeout(() => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(50px) rotateZ(0deg) rotateX(0deg) rotateY(0deg)';
+                card.style.transition = 'all 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                
                 setTimeout(() => {
-                    element.style.opacity = '1';
-                    element.style.transform = 'translateY(0)';
-                }, index * 200);
-            }
+                    card.style.opacity = '1';
+                    card.style.transform = `rotateZ(${-5 + index * 6}deg) rotateX(${10 - index * 9}deg) rotateY(${5 - index * 8}deg)`;
+                }, 100);
+            }, 1000 + index * 200);
         });
     }
 
-    // Setup event listeners
     setupEventListeners() {
-        // Navbar scroll effect
-        window.addEventListener('scroll', this.handleScroll.bind(this));
+        // Scroll events
+        window.addEventListener('scroll', this.debounce(this.handleScroll.bind(this), 10));
         
-        // Smooth scrolling for navigation links
-        document.querySelectorAll('a[href^="#"]').forEach(link => {
-            link.addEventListener('click', this.handleSmoothScroll.bind(this));
-        });
-
+        // Smooth scroll for anchor links
+        document.addEventListener('click', this.handleSmoothScroll.bind(this));
+        
         // Form submission
         const contactForm = document.getElementById('contactForm');
         if (contactForm) {
@@ -99,111 +93,253 @@ class MITWebsite {
 
         // Keyboard navigation
         document.addEventListener('keydown', this.handleKeyboard.bind(this));
+
+        // Mouse movement for parallax effects
+        document.addEventListener('mousemove', this.handleMouseMove.bind(this));
+
+        // Window resize
+        window.addEventListener('resize', this.debounce(this.handleResize.bind(this), 100));
     }
 
-    // Handle scroll events
     handleScroll() {
-        const navbar = document.getElementById('navbar');
-        if (navbar) {
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
+        const nav = document.getElementById('nav');
+        if (nav) {
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
             } else {
-                navbar.classList.remove('scrolled');
+                nav.classList.remove('scrolled');
             }
         }
 
-        // Update current section for navigation highlighting
         this.updateCurrentSection();
+        this.triggerScrollAnimations();
     }
 
-    // Update current section for navigation
     updateCurrentSection() {
-        const sections = document.querySelectorAll('section[id]');
-        const navLinks = document.querySelectorAll('.navbar-menu a');
-        
-        let current = '';
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            if (window.scrollY >= sectionTop - 200) {
-                current = section.getAttribute('id');
-            }
-        });
+        const sections = ['inicio', 'proyectos', 'servicios', 'contacto'];
+        const scrollPosition = window.scrollY + window.innerHeight / 2;
 
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === `#${current}`) {
-                link.classList.add('active');
+        sections.forEach((sectionId, index) => {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                const rect = section.getBoundingClientRect();
+                const sectionTop = rect.top + window.scrollY;
+                const sectionBottom = sectionTop + rect.height;
+
+                if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+                    this.currentSection = index;
+                    this.highlightNavigation(index);
+                }
             }
         });
     }
 
-    // Smooth scrolling implementation
-    handleSmoothScroll(e) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href');
-        const targetSection = document.querySelector(targetId);
+    highlightNavigation(activeIndex) {
+        const navLinks = document.querySelectorAll('.nav-menu a');
+        navLinks.forEach((link, index) => {
+            if (index === activeIndex) {
+                link.style.color = 'var(--accent-coral)';
+                link.style.transform = 'scale(1.1)';
+            } else {
+                link.style.color = 'var(--charcoal)';
+                link.style.transform = 'scale(1)';
+            }
+        });
+    }
+
+    triggerScrollAnimations() {
+        const animatedElements = document.querySelectorAll('.fade-in-up, .slide-in-left, .slide-in-right, .scale-in');
         
-        if (targetSection) {
-            const offsetTop = targetSection.offsetTop - 80; // Account for navbar height
-            window.scrollTo({
-                top: offsetTop,
-                behavior: 'smooth'
+        animatedElements.forEach(element => {
+            const rect = element.getBoundingClientRect();
+            const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+            
+            if (isVisible && !element.classList.contains('visible')) {
+                element.classList.add('visible');
+                
+                // Add staggered animation for multiple elements
+                const siblings = element.parentNode.children;
+                Array.from(siblings).forEach((sibling, index) => {
+                    if (sibling.classList.contains('fade-in-up') || 
+                        sibling.classList.contains('slide-in-left') || 
+                        sibling.classList.contains('slide-in-right') || 
+                        sibling.classList.contains('scale-in')) {
+                        setTimeout(() => {
+                            sibling.classList.add('visible');
+                        }, index * 150);
+                    }
+                });
+            }
+        });
+    }
+
+    setupParallaxEffects() {
+        // Parallax effect for hero sections
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallaxElements = document.querySelectorAll('.hero-left::before, .hero-right::before');
+            
+            parallaxElements.forEach(element => {
+                const speed = 0.5;
+                const yPos = -(scrolled * speed);
+                element.style.transform = `translateY(${yPos}px)`;
             });
+        });
+
+        // Parallax for background patterns
+        const sections = document.querySelectorAll('.projects, .services, .contact');
+        sections.forEach(section => {
+            const beforeElement = section.querySelector('::before');
+            if (beforeElement) {
+                window.addEventListener('scroll', () => {
+                    const scrolled = window.pageYOffset;
+                    const rect = section.getBoundingClientRect();
+                    const speed = 0.3;
+                    
+                    if (rect.top < window.innerHeight && rect.bottom > 0) {
+                        const yPos = -(scrolled * speed);
+                        beforeElement.style.transform = `translateY(${yPos}px)`;
+                    }
+                });
+            }
+        });
+    }
+
+    setupMouseEffects() {
+        // Mouse movement effects for interactive elements
+        document.addEventListener('mousemove', (e) => {
+            this.mouseX = e.clientX;
+            this.mouseY = e.clientY;
+            
+            // 3D tilt effect for cards
+            const cards = document.querySelectorAll('.project-card, .service-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                const rotateX = (this.mouseY - centerY) / 20;
+                const rotateY = (this.mouseX - centerX) / 20;
+                
+                if (card.matches(':hover')) {
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+                }
+            });
+
+            // Floating cards follow mouse slightly
+            const floatingCards = document.querySelectorAll('.floating-card');
+            floatingCards.forEach((card, index) => {
+                const moveX = (this.mouseX - window.innerWidth / 2) * 0.01 * (index + 1);
+                const moveY = (this.mouseY - window.innerHeight / 2) * 0.01 * (index + 1);
+                
+                card.style.transform += ` translateX(${moveX}px) translateY(${moveY}px)`;
+            });
+        });
+    }
+
+    setupScrollAnimations() {
+        // Enhanced scroll animations with 3D effects
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const element = entry.target;
+                    
+                    // Add random rotation for dynamic effect
+                    const randomRotate = Math.random() * 10 - 5;
+                    element.style.transform = `rotateZ(${randomRotate}deg)`;
+                    
+                    // Staggered animation for child elements
+                    const children = element.querySelectorAll('.project-card, .service-card');
+                    children.forEach((child, index) => {
+                        setTimeout(() => {
+                            child.style.opacity = '0';
+                            child.style.transform = 'translateY(50px) rotateZ(0deg)';
+                            child.style.transition = 'all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                            
+                            setTimeout(() => {
+                                child.style.opacity = '1';
+                                child.style.transform = 'translateY(0) rotateZ(0deg)';
+                            }, 100);
+                        }, index * 200);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        // Observe sections for enhanced animations
+        const sections = document.querySelectorAll('.projects, .services, .contact');
+        sections.forEach(section => observer.observe(section));
+    }
+
+    handleSmoothScroll(e) {
+        if (e.target.matches('a[href^="#"]')) {
+            e.preventDefault();
+            const targetId = e.target.getAttribute('href').substring(1);
+            const targetElement = document.getElementById(targetId);
+            
+            if (targetElement) {
+                const offsetTop = targetElement.offsetTop - 100;
+                
+                window.scrollTo({
+                    top: offsetTop,
+                    behavior: 'smooth'
+                });
+            }
         }
     }
 
-    // Load projects dynamically
-    async loadProjects() {
-        try {
-            // Load projects data from JSON file
-            const response = await fetch('js/projects-data.json');
-            this.projects = await response.json();
-            this.renderProjects();
-        } catch (error) {
-            console.warn('Could not load projects data, using fallback:', error);
-            this.loadFallbackProjects();
-        }
+    loadProjects() {
+        fetch('js/projects-data.json')
+            .then(response => response.json())
+            .then(data => this.renderProjects(data))
+            .catch(() => this.loadFallbackProjects());
     }
 
-    // Fallback projects data
     loadFallbackProjects() {
-        this.projects = [
+        const fallbackData = [
             {
-                id: 'merendero-lapuebla',
-                title: 'Merendero en Lapuebla',
-                description: 'Reforma integral de un merendero creando un espacio social acogedor y funcional.',
-                image: 'images/optimized/MERENDERO-LAPUEBLA-images-2-optimized.jpg',
-                category: 'Espacios Sociales',
-                location: 'Lapuebla de Labarca, Álava'
+                title: "Casa Moderna en Vitoria",
+                description: "Diseño minimalista con espacios abiertos y luz natural abundante.",
+                image: "images/project1.jpg",
+                category: "Residencial",
+                location: "Vitoria-Gasteiz"
             },
             {
-                id: 'txoko-kripan',
-                title: 'Txoko en Kripan',
-                description: 'Transformación integral de un txoko tradicional combinando funcionalidad y estética moderna.',
-                image: 'images/placeholder-project.jpg',
-                category: 'Espacios Sociales',
-                location: 'Kripan, Álava'
+                title: "Oficina Corporativa",
+                description: "Espacio de trabajo colaborativo con diseño ergonómico y tecnología integrada.",
+                image: "images/project2.jpg",
+                category: "Comercial",
+                location: "Bilbao"
             },
             {
-                id: 'apartamentos-labastida',
-                title: 'Apartamentos en Labastida',
-                description: 'Renovación integral de apartamentos vacacionales con diseño contemporáneo.',
-                image: 'images/placeholder-project.jpg',
-                category: 'Residencial',
-                location: 'Labastida, Álava'
+                title: "Loft Contemporáneo",
+                description: "Transformación de espacio industrial en vivienda moderna y funcional.",
+                image: "images/project3.jpg",
+                category: "Residencial",
+                location: "San Sebastián"
             }
         ];
-        this.renderProjects();
+        
+        this.renderProjects(fallbackData);
     }
 
-    // Render projects in the grid
-    renderProjects() {
-        const projectsGrid = document.getElementById('projectsGrid');
-        if (!projectsGrid) return;
+    renderProjects(projects) {
+        const grid = document.getElementById('projectsGrid');
+        if (!grid) return;
 
-        projectsGrid.innerHTML = this.projects.map(project => `
-            <div class="project-card" data-category="${project.category.toLowerCase()}">
+        grid.innerHTML = '';
+        
+        projects.forEach((project, index) => {
+            const card = document.createElement('div');
+            card.className = 'project-card fade-in-up';
+            card.style.animationDelay = `${index * 0.2}s`;
+            
+            card.innerHTML = `
                 <img src="${project.image}" alt="${project.title}" class="project-image" loading="lazy">
                 <div class="project-content">
                     <h3 class="project-title">${project.title}</h3>
@@ -212,306 +348,147 @@ class MITWebsite {
                         <span class="project-category">${project.category}</span>
                         <span class="project-location">${project.location}</span>
                     </div>
-                    <a href="#" class="project-link" onclick="mitWebsite.openProjectModal('${project.id}')">
-                        Ver Proyecto <i class="fas fa-arrow-right"></i>
-                    </a>
+                    <a href="#" class="project-link">Ver Proyecto <i class="fas fa-arrow-right"></i></a>
                 </div>
-            </div>
-        `).join('');
-
-        // Add animation classes
-        setTimeout(() => {
-            const projectCards = projectsGrid.querySelectorAll('.project-card');
-            projectCards.forEach((card, index) => {
-                setTimeout(() => {
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, index * 100);
+            `;
+            
+            // Add 3D hover effects
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-20px) rotateY(8deg) rotateX(5deg) scale(1.02)';
             });
-        }, 100);
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) rotateY(0deg) rotateX(0deg) scale(1)';
+            });
+            
+            grid.appendChild(card);
+        });
     }
 
-    // Open project modal
-    openProjectModal(projectId) {
-        const project = this.projects.find(p => p.id === projectId);
-        if (!project) return;
-
-        // Create modal HTML
-        const modalHTML = `
-            <div class="project-modal" id="projectModal">
-                <div class="modal-overlay"></div>
-                <div class="modal-content">
-                    <button class="modal-close" onclick="mitWebsite.closeProjectModal()">
-                        <i class="fas fa-times"></i>
-                    </button>
-                    <div class="modal-header">
-                        <h2>${project.title}</h2>
-                        <p class="project-location">${project.location}</p>
-                    </div>
-                    <div class="modal-body">
-                        <img src="${project.image}" alt="${project.title}" class="modal-image">
-                        <div class="project-details">
-                            <p>${project.description}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        // Add modal to body
-        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    setupMobileMenu() {
+        const mobileToggle = document.createElement('button');
+        mobileToggle.className = 'mobile-toggle';
+        mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        mobileToggle.style.display = 'none';
         
-        // Show modal with animation
-        setTimeout(() => {
-            const modal = document.getElementById('projectModal');
-            modal.classList.add('active');
-        }, 10);
+        const nav = document.querySelector('.nav-content');
+        if (nav) {
+            nav.appendChild(mobileToggle);
+            
+            mobileToggle.addEventListener('click', () => {
+                const navMenu = document.querySelector('.nav-menu');
+                navMenu.classList.toggle('active');
+                mobileToggle.innerHTML = navMenu.classList.contains('active') ? 
+                    '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+            });
+        }
 
-        // Prevent body scroll
-        document.body.style.overflow = 'hidden';
-    }
-
-    // Close project modal
-    closeProjectModal() {
-        const modal = document.getElementById('projectModal');
-        if (modal) {
-            modal.classList.remove('active');
-            setTimeout(() => {
-                modal.remove();
-                document.body.style.overflow = 'auto';
-            }, 300);
+        // Show mobile toggle on small screens
+        if (window.innerWidth <= 768) {
+            mobileToggle.style.display = 'block';
+            document.querySelector('.nav-menu').style.display = 'none';
         }
     }
 
-    // Setup animations
-    setupAnimations() {
-        // Add animation classes to elements when they come into view
-        const animatedElements = document.querySelectorAll('.service-card, .project-card, .section-header');
-        
-        animatedElements.forEach(element => {
-            element.style.opacity = '0';
-            element.style.transform = 'translateY(30px)';
-        });
-    }
-
-    // Setup intersection observer for animations
-    setupIntersectionObserver() {
-        if (!('IntersectionObserver' in window)) return;
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        });
-
-        // Observe elements for animation
-        document.querySelectorAll('.service-card, .project-card, .section-header').forEach(el => {
-            observer.observe(el);
-        });
-    }
-
-    // Setup smooth scrolling
-    setupSmoothScrolling() {
-        // Add smooth scrolling behavior
-        document.documentElement.style.scrollBehavior = 'smooth';
-    }
-
-    // Setup form handling
     setupFormHandling() {
         const form = document.getElementById('contactForm');
         if (!form) return;
 
-        // Add form validation
         const inputs = form.querySelectorAll('input, textarea');
         inputs.forEach(input => {
-            input.addEventListener('blur', this.validateField.bind(this));
-            input.addEventListener('input', this.clearFieldError.bind(this));
+            input.addEventListener('focus', () => {
+                input.parentElement.classList.add('focused');
+                input.style.transform = 'translateY(-3px) scale(1.02)';
+            });
+            
+            input.addEventListener('blur', () => {
+                input.parentElement.classList.remove('focused');
+                input.style.transform = 'translateY(0) scale(1)';
+            });
         });
     }
 
-    // Validate form field
-    validateField(e) {
-        const field = e.target;
-        const value = field.value.trim();
-        let isValid = true;
-        let errorMessage = '';
-
-        // Remove existing error
-        this.clearFieldError(e);
-
-        // Validation rules
-        if (field.hasAttribute('required') && !value) {
-            isValid = false;
-            errorMessage = 'Este campo es obligatorio';
-        } else if (field.type === 'email' && value) {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(value)) {
-                isValid = false;
-                errorMessage = 'Por favor, introduce un email válido';
-            }
-        }
-
-        if (!isValid) {
-            this.showFieldError(field, errorMessage);
-        }
-
-        return isValid;
-    }
-
-    // Show field error
-    showFieldError(field, message) {
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'field-error';
-        errorDiv.textContent = message;
-        errorDiv.style.cssText = 'color: #e74c3c; font-size: 0.875rem; margin-top: 0.25rem;';
-        
-        field.parentNode.appendChild(errorDiv);
-        field.classList.add('error');
-    }
-
-    // Clear field error
-    clearFieldError(e) {
-        const field = e.target;
-        const errorDiv = field.parentNode.querySelector('.field-error');
-        if (errorDiv) {
-            errorDiv.remove();
-        }
-        field.classList.remove('error');
-    }
-
-    // Handle form submission
-    async handleFormSubmit(e) {
+    handleFormSubmit(e) {
         e.preventDefault();
         
         const form = e.target;
-        const submitBtn = form.querySelector('button[type="submit"]');
+        const submitBtn = form.querySelector('.submit-btn');
         const originalText = submitBtn.textContent;
-
-        // Validate all fields
-        const inputs = form.querySelectorAll('input, textarea');
-        let isValid = true;
         
-        inputs.forEach(input => {
-            if (!this.validateField({ target: input })) {
-                isValid = false;
+        // Loading state
+        submitBtn.textContent = 'Enviando...';
+        submitBtn.style.transform = 'scale(0.95)';
+        
+        // Simulate form submission
+        setTimeout(() => {
+            submitBtn.textContent = '¡Enviado!';
+            submitBtn.style.background = 'linear-gradient(135deg, var(--accent-teal), var(--accent-lavender))';
+            submitBtn.style.transform = 'scale(1.05)';
+            
+            // Reset form
+            setTimeout(() => {
+                form.reset();
+                submitBtn.textContent = originalText;
+                submitBtn.style.background = 'linear-gradient(135deg, var(--soft-gold), var(--deep-gold))';
+                submitBtn.style.transform = 'scale(1)';
+            }, 2000);
+        }, 1500);
+    }
+
+    setupKeyboardNavigation() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                e.preventDefault();
+                this.navigateSections(1);
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                this.navigateSections(-1);
             }
         });
-
-        if (!isValid) return;
-
-        // Show loading state
-        submitBtn.textContent = 'Enviando...';
-        submitBtn.disabled = true;
-        submitBtn.classList.add('loading');
-
-        try {
-            // Simulate form submission (replace with actual endpoint)
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            
-            // Show success message
-            this.showFormMessage('¡Mensaje enviado con éxito! Te responderemos pronto.', 'success');
-            form.reset();
-            
-        } catch (error) {
-            this.showFormMessage('Hubo un error al enviar el mensaje. Por favor, inténtalo de nuevo.', 'error');
-        } finally {
-            // Reset button state
-            submitBtn.textContent = originalText;
-            submitBtn.disabled = false;
-            submitBtn.classList.remove('loading');
-        }
     }
 
-    // Show form message
-    showFormMessage(message, type) {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = `form-message ${type}`;
-        messageDiv.textContent = message;
-        messageDiv.style.cssText = `
-            padding: 1rem;
-            margin: 1rem 0;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: 500;
-            ${type === 'success' ? 'background: #d4edda; color: #155724; border: 1px solid #c3e6cb;' : 'background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;'}
-        `;
-
-        const form = document.getElementById('contactForm');
-        form.appendChild(messageDiv);
-
-        // Remove message after 5 seconds
-        setTimeout(() => {
-            messageDiv.remove();
-        }, 5000);
-    }
-
-    // Setup mobile menu
-    setupMobileMenu() {
-        // Add mobile menu toggle button
-        const navbar = document.querySelector('.navbar-container');
-        if (navbar) {
-            const mobileToggle = document.createElement('button');
-            mobileToggle.className = 'mobile-menu-toggle';
-            mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
-            mobileToggle.addEventListener('click', this.toggleMobileMenu.bind(this));
-            
-            navbar.appendChild(mobileToggle);
-        }
-    }
-
-    // Toggle mobile menu
-    toggleMobileMenu() {
-        const menu = document.querySelector('.navbar-menu');
-        const toggle = document.querySelector('.mobile-menu-toggle i');
-        
-        if (menu.classList.contains('active')) {
-            menu.classList.remove('active');
-            toggle.className = 'fas fa-bars';
-        } else {
-            menu.classList.add('active');
-            toggle.className = 'fas fa-times';
-        }
-    }
-
-    // Handle keyboard navigation
-    handleKeyboard(e) {
-        // Close modal with Escape key
-        if (e.key === 'Escape') {
-            this.closeProjectModal();
-        }
-
-        // Navigate sections with arrow keys
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            this.navigateSections(e.key === 'ArrowDown' ? 1 : -1);
-        }
-    }
-
-    // Navigate between sections
     navigateSections(direction) {
-        const sections = document.querySelectorAll('section[id]');
-        const currentIndex = this.currentSection;
+        const sections = ['inicio', 'proyectos', 'servicios', 'contacto'];
+        const newIndex = Math.max(0, Math.min(sections.length - 1, this.currentSection + direction));
         
-        let newIndex = currentIndex + direction;
-        if (newIndex < 0) newIndex = sections.length - 1;
-        if (newIndex >= sections.length) newIndex = 0;
-        
-        this.currentSection = newIndex;
-        const targetSection = sections[newIndex];
-        
-        if (targetSection) {
-            targetSection.scrollIntoView({ behavior: 'smooth' });
+        if (newIndex !== this.currentSection) {
+            this.currentSection = newIndex;
+            const targetSection = document.getElementById(sections[newIndex]);
+            
+            if (targetSection) {
+                targetSection.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
         }
     }
 
-    // Performance optimization: Debounce scroll events
+    setupLazyLoading() {
+        const imageObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.dataset.src;
+                    img.classList.remove('lazy');
+                    imageObserver.unobserve(img);
+                }
+            });
+        });
+
+        const lazyImages = document.querySelectorAll('img[data-src]');
+        lazyImages.forEach(img => imageObserver.observe(img));
+    }
+
+    handleResize() {
+        // Adjust animations for mobile
+        if (window.innerWidth <= 768) {
+            document.documentElement.style.setProperty('--transition-bounce', 'all 0.4s ease');
+        } else {
+            document.documentElement.style.setProperty('--transition-bounce', 'all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)');
+        }
+    }
+
     debounce(func, wait) {
         let timeout;
         return function executedFunction(...args) {
@@ -523,142 +500,74 @@ class MITWebsite {
             timeout = setTimeout(later, wait);
         };
     }
-
-    // Lazy load images
-    setupLazyLoading() {
-        if (!('IntersectionObserver' in window)) return;
-
-        const imageObserver = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const img = entry.target;
-                    img.src = img.dataset.src;
-                    img.classList.remove('lazy');
-                    observer.unobserve(img);
-                }
-            });
-        });
-
-        document.querySelectorAll('img[data-src]').forEach(img => {
-            imageObserver.observe(img);
-        });
-    }
 }
 
 // Initialize website when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    window.mitWebsite = new MITWebsite();
+    new MITWebsite();
 });
 
-// Performance optimization: Preload critical resources
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-            .then(registration => console.log('SW registered'))
-            .catch(error => console.log('SW registration failed'));
-    });
-}
-
 // Add CSS for project modal
-const modalStyles = `
-<style>
-.project-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10000;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease;
-}
-
-.project-modal.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.modal-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(10px);
-}
-
-.modal-content {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.8);
-    background: white;
-    border-radius: 20px;
-    padding: 2rem;
-    max-width: 90vw;
-    max-height: 90vh;
-    overflow-y: auto;
-    transition: transform 0.3s ease;
-}
-
-.project-modal.active .modal-content {
-    transform: translate(-50%, -50%) scale(1);
-}
-
-.modal-close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: var(--text);
-    transition: color 0.3s ease;
-}
-
-.modal-close:hover {
-    color: var(--accent);
-}
-
-.modal-header {
-    margin-bottom: 1.5rem;
-    text-align: center;
-}
-
-.modal-header h2 {
-    color: var(--primary);
-    margin-bottom: 0.5rem;
-}
-
-.project-location {
-    color: var(--accent);
-    font-size: 0.9rem;
-}
-
-.modal-image {
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-    margin-bottom: 1.5rem;
-}
-
-.project-details p {
-    line-height: 1.6;
-    color: var(--text-light);
-}
-
-@media (max-width: 768px) {
-    .modal-content {
-        padding: 1rem;
-        margin: 1rem;
-        max-width: calc(100vw - 2rem);
-        max-height: calc(100vh - 2rem);
+const modalCSS = `
+    .project-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     }
-}
-</style>
+    
+    .project-modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .modal-content {
+        background: var(--warm-white);
+        border-radius: 25px;
+        padding: 3rem;
+        max-width: 800px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: scale(0.8) rotateY(-15deg);
+        transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .project-modal.active .modal-content {
+        transform: scale(1) rotateY(0deg);
+    }
+    
+    .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: var(--soft-gold);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        color: var(--warm-white);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: var(--transition-bounce);
+    }
+    
+    .modal-close:hover {
+        transform: scale(1.1) rotate(90deg);
+        background: var(--accent-coral);
+    }
 `;
 
-document.head.insertAdjacentHTML('beforeend', modalStyles);
+// Inject modal CSS
+const style = document.createElement('style');
+style.textContent = modalCSS;
+document.head.appendChild(style);
