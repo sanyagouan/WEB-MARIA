@@ -1,91 +1,56 @@
-{
-  "merendero-lapuebla": {
-    "title": "Merendero en Lapuebla",
-    "location": "Lapuebla de Labarca, Álava",
-    "date": "2020",
-    "category": "merendero",
-    "description": "Proyecto de reforma integral de un merendero en Lapuebla de Labarca. La intervención se centra en la creación de un espacio social acogedor y funcional, optimizando la distribución y modernizando las instalaciones existentes. El diseño incorpora elementos contemporáneos mientras mantiene la esencia tradicional del espacio.",
-    "services": [
-      "Diseño de distribución espacial",
-      "Selección de materiales y acabados",
-      "Diseño de mobiliario a medida",
-      "Planificación de iluminación",
-      "Desarrollo de documentación técnica",
-      "Visualización 3D y renderizado"
-    ],
-    "images": [
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-0.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-1.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-2.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-3.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-4.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-5.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-6.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-7.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-8.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-9.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-10.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-11.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-12.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-13.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-14.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-15.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-16.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-17.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-18.jpg",
-      "DESCARGA-LINKELIND/MERENDERO LAPUEBLA/MERENDERO LAPUEBLA-images-19.jpg"
-    ]
+[
+  {
+    "title": "Casa Moderna en Vitoria",
+    "description": "Diseño minimalista con espacios abiertos y luz natural abundante. Transformación completa de una vivienda tradicional en un espacio contemporáneo y funcional.",
+    "image": "images/project1.jpg",
+    "category": "Residencial",
+    "location": "Vitoria-Gasteiz",
+    "year": "2024",
+    "area": "180m²"
   },
-  "txoko-kripan": {
-    "title": "Txoko en Kripan",
-    "location": "Kripan, Álava",
-    "date": "2020",
-    "category": "txoko",
-    "description": "Transformación integral de un txoko tradicional en Kripan, combinando funcionalidad y estética moderna. El proyecto abarca la renovación completa del espacio, incluyendo cocina, zona de comedor y área de estar, creando un ambiente acogedor y versátil para reuniones sociales.",
-    "services": [
-      "Diseño integral del espacio",
-      "Planificación de cocina funcional",
-      "Diseño de mobiliario personalizado",
-      "Selección de materiales y acabados",
-      "Desarrollo de planos técnicos",
-      "Visualización 3D y renderizado fotorrealista"
-    ],
-    "images": [
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-0.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-1.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-2.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-3.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-4.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-5.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-6.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-7.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-8.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-9.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-10.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-11.jpg",
-      "DESCARGA-LINKELIND/PROYECTO TXOKO/PROYECTO TXOKO-images-12.jpg"
-    ]
+  {
+    "title": "Oficina Corporativa",
+    "description": "Espacio de trabajo colaborativo con diseño ergonómico y tecnología integrada. Creación de un ambiente profesional que fomenta la creatividad y productividad.",
+    "image": "images/project2.jpg",
+    "category": "Comercial",
+    "location": "Bilbao",
+    "year": "2024",
+    "area": "350m²"
   },
-  "apartamentos-labastida": {
-    "title": "Apartamentos en Labastida",
-    "location": "Labastida, Álava",
-    "date": "2020",
-    "category": "vivienda",
-    "description": "Proyecto integral de renovación para apartamentos vacacionales que combina diseño contemporáneo con funcionalidad. El alcance abarca desde la transformación exterior del edificio hasta el diseño detallado de los espacios interiores, con especial énfasis en las zonas de baño. La propuesta exterior moderniza la fachada manteniendo la esencia arquitectónica de la región, mientras que los interiores destacan por un cuidadoso diseño de baños que incorpora materiales de alta calidad y soluciones innovadoras.",
-    "services": [
-      "Renovación de fachada y diseño exterior",
-      "Diseño integral de baños",
-      "Selección de materiales y acabados",
-      "Desarrollo de moodboards y propuestas visuales",
-      "Planificación espacial",
-      "Documentación técnica detallada",
-      "Visualización 3D y renderizado fotorrealista"
-    ],
-    "images": [
-      "DESCARGA-LINKELIND/PROYECTO APARTAMENTOS LABASTIDA/Propuesta exterior para apartamentos vacacionales.jpg",
-      "DESCARGA-LINKELIND/PROYECTO APARTAMENTOS LABASTIDA/ESCENA 1 baño unifamiliar.jpg",
-      "DESCARGA-LINKELIND/PROYECTO APARTAMENTOS LABASTIDA/ESCENA 2 baño unifamiliar.jpg",
-      "DESCARGA-LINKELIND/PROYECTO APARTAMENTOS LABASTIDA/Moodboard para propuesta en baño de unifamiliar.jpg"
-    ]
+  {
+    "title": "Loft Contemporáneo",
+    "description": "Transformación de espacio industrial en vivienda moderna y funcional. Combinación perfecta entre elementos rústicos y acabados contemporáneos.",
+    "image": "images/project3.jpg",
+    "category": "Residencial",
+    "location": "San Sebastián",
+    "year": "2023",
+    "area": "120m²"
+  },
+  {
+    "title": "Restaurante Gastronómico",
+    "description": "Diseño de interior para restaurante de alta cocina. Creación de un ambiente íntimo y elegante que complementa la experiencia gastronómica.",
+    "image": "images/project4.jpg",
+    "category": "Hostelería",
+    "location": "Vitoria-Gasteiz",
+    "year": "2023",
+    "area": "200m²"
+  },
+  {
+    "title": "Apartamento de Lujo",
+    "description": "Renovación integral de apartamento con materiales premium y diseño exclusivo. Espacios que transmiten elegancia y sofisticación.",
+    "image": "images/project5.jpg",
+    "category": "Residencial",
+    "location": "Bilbao",
+    "year": "2023",
+    "area": "95m²"
+  },
+  {
+    "title": "Sala de Exposiciones",
+    "description": "Diseño de espacio cultural versátil para exposiciones temporales. Iluminación natural y artificial que realza las obras de arte.",
+    "image": "images/project6.jpg",
+    "category": "Cultural",
+    "location": "Vitoria-Gasteiz",
+    "year": "2022",
+    "area": "280m²"
   }
-}
+]
